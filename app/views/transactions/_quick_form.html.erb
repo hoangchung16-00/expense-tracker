@@ -1,0 +1,9 @@
+<%= turbo_frame_tag "new_transaction" do %>
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+    <h2 class="text-lg font-semibold text-gray-900 mb-4">Quick Add Transaction</h2>
+    <% transaction = local_assigns[:transaction] || current_user.transactions.build(occurred_on: Date.current, transaction_type: local_assigns[:transaction_type] || "expense") %>
+    <% @categories = current_user.categories.where(kind: transaction.transaction_type).order(:name) %>
+    <% @wallets = current_user.wallets.order(:name) %>
+    <%= render "form", transaction: transaction %>
+  </div>
+<% end %>

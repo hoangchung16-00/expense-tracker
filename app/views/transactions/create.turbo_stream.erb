@@ -1,0 +1,5 @@
+<%= turbo_stream.append "transactions" do %>
+  <%= render "transactions/transaction", transaction: @transaction %>
+<% end %>
+
+<%= turbo_stream.update "new_transaction", "" %>

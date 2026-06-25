@@ -1,0 +1,26 @@
+<%= form_with model: wallet, class: "space-y-5" do |form| %>
+  <% if wallet.errors.any? %>
+    <div class="bg-red-50 text-red-600 rounded-lg p-4 text-sm">
+      <ul class="list-disc list-inside">
+        <% wallet.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :name, class: "block text-sm font-medium text-gray-700" %>
+    <%= form.text_field :name, class: "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2" %>
+  </div>
+
+  <div>
+    <%= form.label :wallet_type, "Type", class: "block text-sm font-medium text-gray-700" %>
+    <%= form.select :wallet_type, Wallet::WALLET_TYPES.map { |t| [ t.humanize, t ] }, {}, class: "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2" %>
+  </div>
+
+  <div class="flex gap-3">
+    <%= form.submit class: "rounded-md bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 cursor-pointer" %>
+    <%= link_to "Cancel", wallets_path, class: "rounded-md border border-gray-300 px-4 py-2 text-gray-700" %>
+  </div>
+<% end %>

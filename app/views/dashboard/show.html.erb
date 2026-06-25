@@ -1,0 +1,100 @@
+<div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+  <div>
+    <h1 class="text-3xl font-bold text-gray-900">Dashboard</h1>
+    <p class="text-gray-500 mt-1"><%= @date.strftime("%B %Y") %></p>
+  </div>
+
+  <%= form_with url: dashboard_path, method: :get, class: "flex flex-wrap items-end gap-3" do |form| %>
+    <%= form.select :month, (1..12).map { |m| [ Date::MONTHNAMES[m], m ] }, { selected: @date.month }, class: "rounded-md border border-gray-300 px-3 py-2" %>
+    <%= form.number_field :year, value: @date.year, class: "rounded-md border border-gray-300 px-3 py-2 w-28" %>
+    <%= form.select :wallet_id, options_from_collection_for_select(@wallets, :id, :name, @wallet_id), { include_blank: "All wallets" }, class: "rounded-md border border-gray-300 px-3 py-2" %>
+    <%= form.submit "Filter", class: "rounded-md bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 cursor-pointer" %>
+  <% end %>
+</div>
+
+<div id="balance_summary" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <p class="text-sm text-gray-500">Total Income (All time)</p>
+    <p class="text-2xl font-bold text-green-600 mt-2"><%= format_vnd(@total_income) %></p>
+  </div>
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <p class="text-sm text-gray-500">Total Expense (All time)</p>
+    <p class="text-2xl font-bold text-red-600 mt-2"><%= format_vnd(@total_expense) %></p>
+  </div>
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <p class="text-sm text-gray-500">Current Balance</p>
+    <p class="text-2xl font-bold text-gray-900 mt-2"><%= format_vnd(@balance) %></p>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <p class="text-sm text-gray-500">Income this month</p>
+    <p class="text-xl font-semibold text-green-600 mt-2"><%= format_vnd(@month_income) %></p>
+  </div>
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <p class="text-sm text-gray-500">Expense this month</p>
+    <p class="text-xl font-semibold text-red-600 mt-2"><%= format_vnd(@month_expense) %></p>
+  </div>
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <p class="text-sm text-gray-500">Balance this month</p>
+    <p class="text-xl font-semibold text-gray-900 mt-2"><%= format_vnd(@month_balance) %></p>
+  </div>
+</div>
+
+<div class="flex flex-wrap gap-3 mb-8">
+  <%= link_to "Add Income", new_transaction_path(transaction_type: "income"), class: "rounded-md bg-green-600 hover:bg-green-500 text-white px-4 py-2" %>
+  <%= link_to "Add Expense", new_transaction_path(transaction_type: "expense"), class: "rounded-md bg-red-600 hover:bg-red-500 text-white px-4 py-2" %>
+  <%= link_to "Export CSV", export_report_path(month: @date.month, year: @date.year), class: "rounded-md bg-gray-700 hover:bg-gray-600 text-white px-4 py-2" %>
+</div>
+
+<% if @budgets.any? %>
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
+    <h2 class="text-lg font-semibold text-gray-900 mb-4">Budget Progress</h2>
+    <div class="space-y-4">
+      <% @budgets.each do |budget| %>
+        <% percentage = budget.percentage_spent %>
+        <div>
+          <div class="flex justify-between text-sm mb-1">
+            <span class="font-medium text-gray-700"><%= budget.category.name %></span>
+            <span class="text-gray-500"><%= format_vnd(budget.spent_cents) %> / <%= format_vnd(budget.amount_cents) %> (<%= percentage %>%)</span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-2.5">
+            <div class="<%= budget_progress_class(percentage) %> h-2.5 rounded-full" style="width: <%= [ percentage, 100 ].min %>%"></div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="text-lg font-semibold text-gray-900">Recent Transactions</h2>
+    <%= link_to "View all", transactions_path, class: "text-blue-600 text-sm hover:underline" %>
+  </div>
+
+  <% if @recent_transactions.any? %>
+  <div class="overflow-x-auto">
+    <table class="min-w-full text-sm">
+      <thead>
+        <tr class="text-left text-gray-500 border-b">
+          <th class="py-2 pr-4">Date</th>
+          <th class="py-2 pr-4">Category</th>
+          <th class="py-2 pr-4">Wallet</th>
+          <th class="py-2 pr-4">Type</th>
+          <th class="py-2 pr-4 text-right">Amount</th>
+        </tr>
+      </thead>
+      <tbody id="recent_transactions">
+        <% @recent_transactions.each do |transaction| %>
+          <%= render "transactions/transaction_row", transaction: transaction %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <% else %>
+    <p class="text-gray-500">No transactions yet.</p>
+    <%= link_to "Add your first transaction", new_transaction_path, class: "inline-block mt-3 text-blue-600 hover:underline" %>
+  <% end %>
+</div>

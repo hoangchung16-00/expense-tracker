@@ -1,0 +1,35 @@
+<div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+  <div>
+    <h1 class="text-3xl font-bold text-gray-900">Analytics</h1>
+    <p class="text-gray-500 mt-1"><%= @date.strftime("%B %Y") %></p>
+  </div>
+
+  <%= form_with url: analytics_path, method: :get, class: "flex flex-wrap items-end gap-3" do |form| %>
+    <%= form.select :month, (1..12).map { |m| [ Date::MONTHNAMES[m], m ] }, { selected: @date.month }, class: "rounded-md border border-gray-300 px-3 py-2" %>
+    <%= form.number_field :year, value: @date.year, class: "rounded-md border border-gray-300 px-3 py-2 w-28" %>
+    <%= form.submit "Filter", class: "rounded-md bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 cursor-pointer" %>
+  <% end %>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <h2 class="text-lg font-semibold text-gray-900 mb-4">Expenses by Category</h2>
+    <% if @expense_by_category.any? %>
+      <%= pie_chart @expense_by_category.transform_values { |v| v }, prefix: "", thousands: ",", precision: 0, suffix: " ₫" %>
+    <% else %>
+      <p class="text-gray-500">No expense data for this month.</p>
+    <% end %>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <h2 class="text-lg font-semibold text-gray-900 mb-4">Income vs Expense (Last 6 months)</h2>
+    <% if @monthly_summary.any? { |m| m[:income].positive? || m[:expense].positive? } %>
+      <%= column_chart [
+        { name: "Income", data: @monthly_summary.to_h { |m| [ m[:label], m[:income] ] } },
+        { name: "Expense", data: @monthly_summary.to_h { |m| [ m[:label], m[:expense] ] } }
+      ], prefix: "", thousands: ",", precision: 0, suffix: " ₫" %>
+    <% else %>
+      <p class="text-gray-500">No transaction data available.</p>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,17 @@
+<% if authenticated? %>
+  <nav class="bg-white border-b border-gray-200 mb-8">
+    <div class="container mx-auto px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+      <%= link_to "Expense Tracker", root_path, class: "font-bold text-xl text-gray-900" %>
+
+      <div class="flex flex-wrap items-center gap-4 text-sm font-medium">
+        <%= link_to "Dashboard", dashboard_path, class: "text-gray-700 hover:text-blue-600 #{'text-blue-600' if controller_name == 'dashboard'}" %>
+        <%= link_to "Transactions", transactions_path, class: "text-gray-700 hover:text-blue-600 #{'text-blue-600' if controller_name == 'transactions'}" %>
+        <%= link_to "Categories", categories_path, class: "text-gray-700 hover:text-blue-600 #{'text-blue-600' if controller_name == 'categories'}" %>
+        <%= link_to "Wallets", wallets_path, class: "text-gray-700 hover:text-blue-600 #{'text-blue-600' if controller_name == 'wallets'}" %>
+        <%= link_to "Budgets", budgets_path, class: "text-gray-700 hover:text-blue-600 #{'text-blue-600' if controller_name == 'budgets'}" %>
+        <%= link_to "Analytics", analytics_path, class: "text-gray-700 hover:text-blue-600 #{'text-blue-600' if controller_name == 'analytics'}" %>
+        <%= button_to "Log out", session_path, method: :delete, class: "text-gray-700 hover:text-red-600 cursor-pointer" %>
+      </div>
+    </div>
+  </nav>
+<% end %>

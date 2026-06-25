@@ -1,0 +1,6 @@
+<div class="max-w-lg">
+  <h1 class="text-3xl font-bold text-gray-900 mb-6">
+    New <%= @transaction.transaction_type.humanize %> Transaction
+  </h1>
+  <%= render "form", transaction: @transaction %>
+</div>

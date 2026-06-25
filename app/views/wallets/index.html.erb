@@ -1,0 +1,17 @@
+<div class="flex items-center justify-between mb-8">
+  <h1 class="text-3xl font-bold text-gray-900">Wallets</h1>
+  <%= link_to "New Wallet", new_wallet_path, class: "rounded-md bg-blue-600 hover:bg-blue-500 text-white px-4 py-2" %>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+  <% @wallets.each do |wallet| %>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <h2 class="text-lg font-semibold text-gray-900"><%= wallet.name %></h2>
+      <p class="text-sm text-gray-500 mt-1"><%= wallet.wallet_type_label %></p>
+      <div class="mt-4 space-x-3 text-sm">
+        <%= link_to "Edit", edit_wallet_path(wallet), class: "text-blue-600 hover:underline" %>
+        <%= button_to "Delete", wallet_path(wallet), method: :delete, form: { data: { turbo_confirm: "Are you sure?" } }, class: "text-red-600 hover:underline inline" %>
+      </div>
+    </div>
+  <% end %>
+</div>
